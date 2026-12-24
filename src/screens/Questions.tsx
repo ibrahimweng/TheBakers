@@ -30,7 +30,7 @@ function StepFrame({ step, fromCheck, children, errors, onTried }: { step: StepI
   };
   return (
     <Screen
-      kicker={`Step ${i + 1} of ${order.length} · ${q.section}`}
+      kicker={`Step ${i + 1} of ${order.length}`}
       title={q.title}
       progress={(i + 1) / order.length}
     >
@@ -62,7 +62,7 @@ export function Activity({ fromCheck }: { fromCheck: boolean }) {
       <Choices
         name="activity"
         legend="Choose the closest match"
-        hint="This helps us offer the right cover. You can add more detail later."
+        hint="This helps us offer the right cover."
         options={ACTIVITIES}
         value={a.activity}
         error={shown.activity}
@@ -96,16 +96,16 @@ export function Details({ fromCheck }: { fromCheck: boolean }) {
 }
 
 /** Plain-language cover, so the owner knows what they're choosing. */
-export function CoverFacts({ which }: { which: 'liability' | 'equipment' }) {
+export function CoverFacts({ which, summary = false }: { which: 'liability' | 'equipment'; summary?: boolean }) {
   if (which === 'liability') return (
     <ul className="facts">
-      <li><Check size={15} aria-hidden /> <span><b>Up to {gbp(COVER.liability)}</b> for each claim</span></li>
+      {!summary && <li><Check size={15} aria-hidden /> <span><b>Up to {gbp(COVER.liability)}</b> for each claim</span></li>}
       <li><Check size={15} aria-hidden /> <span>Legal costs if someone takes you to court</span></li>
     </ul>
   );
   return (
     <ul className="facts">
-      <li><Check size={15} aria-hidden /> <span>Repairs or replaces ovens, mixers, display fridges and tills</span></li>
+      <li><Check size={15} aria-hidden /> <span>Covers ovens, mixers, display fridges and tills</span></li>
       <li><Check size={15} aria-hidden /> <span><b>{gbp(COVER.excess)} excess:</b> you pay the first {gbp(COVER.excess)} of each equipment claim</span></li>
       <li className="not"><X size={15} aria-hidden /> <span><b>Not covered: stock spoilage.</b> If a fridge breaks down we cover the fridge, not the food that spoils in it.</span></li>
     </ul>
@@ -243,7 +243,7 @@ export function CheckAnswers({ onSubmit }: { onSubmit: () => void }) {
     onSubmit();
   };
   return (
-    <Screen kicker={`Step ${order.length} of ${order.length} · Check and submit`} title="Check your answers" progress={1} lede="Make sure everything is right before we price your cover. You can change any section.">
+    <Screen kicker={`Step ${order.length} of ${order.length}`} title="Check your answers" progress={1} lede="Make sure everything is right before we price your cover. You can change any section.">
       {issues.length > 0 && (
         <Notice tone="warn" title="We can’t price these answers in this demo">
           <ul className="issue-list">

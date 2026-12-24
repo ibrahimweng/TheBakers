@@ -19,7 +19,7 @@ function Generating() {
   useEffect(() => { if (s.gen === 'idle' && !current(s)) void generate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (s.gen === 'failed') {
     return (
-      <Screen kicker="Your quote" title="We couldn’t make your quote">
+      <Screen title="We couldn’t make your quote">
         <Notice
           tone="bad"
           title="Something went wrong while pricing your cover"
@@ -36,7 +36,7 @@ function Generating() {
     );
   }
   return (
-    <Screen kicker="Your quote" title="Making your quote" lede="This takes a few seconds. Your answers are saved.">
+    <Screen title="Making your quote" lede="This takes a few seconds. Your answers are saved.">
       <ol className="gen-list" aria-live="polite">
         {GEN_STAGES.map((label, i) => {
           const state = i < s.stage ? 'done' : i === s.stage ? 'now' : 'wait';
@@ -57,24 +57,24 @@ function Generating() {
 
 /* ---------- 07 and 09: the price and the cover ---------- */
 
-function PriceCard() {
+function PriceCard({ onEdit }: { onEdit: () => void }) {
   const s = useStore();
   const q = current(s)!;
   const prev = previous(s);
   const running = s.recalc === 'running';
   const out = s.stale;
+  const blocked = out || running;
   return (
-    <section className={`price-card ${out ? 'is-out' : ''}`} aria-labelledby="price-h" aria-live="polite" aria-busy={running || undefined}>
+    <section className={`price-card ${out ? 'is-out' : ''}`} aria-labelledby="price-h">
       <div className="price-top">
         <h2 id="price-h" className="price-label">Your price</h2>
         {out ? (
           <Pill tone="warn">{running ? <Loader2 size={13} className="spin" aria-hidden /> : <X size={13} aria-hidden />} Out of date{!running && ` · based on ${q.employees} employees`}</Pill>
         ) : prev ? (
           <Pill tone="solar"><Check size={13} aria-hidden /> Updated</Pill>
-        ) : (
-          <Pill tone="plain"><Check size={13} aria-hidden /> Ready to buy</Pill>
-        )}
+        ) : null}
       </div>
+      <div aria-live="polite" aria-busy={running || undefined}>
       <div className="price-line">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span key={q.monthly} className="price" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
@@ -90,7 +90,15 @@ function PriceCard() {
         <p className="price-sub">12 monthly payments, {gbp(q.monthly * 12)} in total. No extra fees.</p>
       )}
       {running && <div className="bar"><motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.7, ease: [0.4, 0, 0.2, 1] }} /></div>}
-      <p className="price-ref">Quote {q.id} · version {q.version} · cover from {longDate(s.answers.startDate || TODAY)}</p>
+      </div>
+      <div className="price-cta">
+        <Btn kind="solar" className="grow" disabled={blocked} onClick={() => go('review')}>
+          Continue to review and buy <ArrowRight size={16} aria-hidden />
+        </Btn>
+        <Btn kind="ghost" className="one-col-only" data-edit-trigger onClick={onEdit}><Pencil size={15} aria-hidden /> Edit answers</Btn>
+      </div>
+      {blocked && <p className="price-note">{running ? 'You can continue once your updated price is ready.' : 'You can continue once your price is up to date.'}</p>}
+      <p className="price-ref">Quote {q.id} · version {q.version}</p>
     </section>
   );
 }
@@ -105,7 +113,7 @@ function WhyChanged() {
     <motion.section className="card why" aria-labelledby="why-h" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
       <h2 id="why-h">Why your price changed</h2>
       <p>
-        Your price went {diff > 0 ? 'up' : 'down'} by <b>{gbp(Math.abs(diff))} a month</b>, from {gbp(p.monthly)} to {gbp(q.monthly)}, because you corrected the number of people in the business from {p.employees} to {q.employees}. Your cover hasn’t changed.
+        It went {diff > 0 ? 'up' : 'down'} by <b>{gbp(Math.abs(diff))} a month</b> because you corrected the number of people in the business. Your cover hasn’t changed.
       </p>
       <table className="compare">
         <caption className="sr-only">Your previous quote compared with your updated quote</caption>
@@ -113,7 +121,6 @@ function WhyChanged() {
         <tbody>
           <tr><th scope="row">Employees</th><td>{p.employees}</td><td><b>{q.employees}</b></td></tr>
           <tr><th scope="row">Monthly price</th><td>{gbp(p.monthly)}</td><td><b>{gbp(q.monthly)}</b></td></tr>
-          <tr><th scope="row">12 payments</th><td>{gbp(p.monthly * 12)}</td><td><b>{gbp(q.monthly * 12)}</b></td></tr>
           <tr><th scope="row">Cover</th><td colSpan={2}><Check size={14} aria-hidden /> No change</td></tr>
         </tbody>
       </table>
@@ -130,14 +137,14 @@ export function CoverSummary({ title = 'What you’re covered for' }: { title?: 
         <div>
           <h3>Public liability</h3>
           <p className="big">Up to {gbp(COVER.liability)}</p>
-          <p className="muted">If a customer or member of the public is hurt, or their property is damaged, because of your business.</p>
-          <CoverFacts which="liability" />
+          <p className="muted">For each claim, if a customer or member of the public is hurt, or their property is damaged, because of your business.</p>
+          <CoverFacts which="liability" summary />
         </div>
         <div>
           <h3>Business equipment</h3>
           <p className="big">{gbp(money(a.equipmentAmount))} of cover</p>
           <p className="muted">If your equipment is damaged, breaks down after an accident, or is stolen.</p>
-          <CoverFacts which="equipment" />
+          <CoverFacts which="equipment" summary />
         </div>
       </div>
     </section>
@@ -276,7 +283,7 @@ function YourAnswers({ onEdit }: { onEdit: () => void }) {
         ['Previous claims', a.claims === 'none' ? 'None' : 'Yes'],
         ['Cover starts', longDate(a.startDate || TODAY)],
       ]} />
-      <Btn kind="quiet" className="full" onClick={onEdit} id="edit-answers"><Pencil size={15} aria-hidden /> Edit answers</Btn>
+      <Btn kind="quiet" className="full two-col-only" onClick={onEdit} data-edit-trigger><Pencil size={15} aria-hidden /> Edit answers</Btn>
     </section>
   );
 }
@@ -285,11 +292,10 @@ export function QuoteScreen({ editOnOpen = false }: { editOnOpen?: boolean }) {
   const s = useStore();
   const q = current(s);
   const [edit, setEdit] = useState(editOnOpen);
-  const close = () => { setEdit(false); setTimeout(() => document.getElementById('edit-answers')?.focus(), 30); };
+  const close = () => { setEdit(false); setTimeout(focusEditTrigger, 30); };
   if (!q) return <Generating />;
-  const blocked = s.stale || s.recalc === 'running';
   return (
-    <Screen kicker={`Quote ${q.id} · Willow Bakery`} title={s.stale ? 'Your quote needs updating' : 'Your quote is ready'} wide>
+    <Screen kicker="Willow Bakery" title={s.stale ? 'Your quote needs updating' : previous(s) ? 'Your updated quote' : 'Your quote is ready'} wide>
       <Steps at={0} />
       <div className="quote-grid">
         <div className="quote-main">
@@ -302,20 +308,12 @@ export function QuoteScreen({ editOnOpen = false }: { editOnOpen?: boolean }) {
               Your change to {employeesOf(s.answers)} employees is saved. The {gbp(q.monthly)} price was based on {q.employees} employees, so it’s out of date and you can’t buy it yet.
             </Notice>
           )}
-          <PriceCard />
-          <Btn kind="quiet" className="full mobile-only" onClick={() => setEdit(true)}><Pencil size={15} aria-hidden /> Edit answers (employees: {s.answers.employees.trim()})</Btn>
+          <PriceCard onEdit={() => setEdit(true)} />
           <WhyChanged />
           <CoverSummary />
-          <div className="actions">
-            <Btn kind="primary" className="grow" disabled={blocked} onClick={() => go('review')}>
-              Continue to review and buy <ArrowRight size={16} aria-hidden />
-            </Btn>
-          </div>
-          {blocked && <p className="fine center">{s.recalc === 'running' ? 'You can continue once your updated price is ready.' : 'You can continue once your price is up to date.'}</p>}
         </div>
         <aside className="quote-side">
           <YourAnswers onEdit={() => setEdit(true)} />
-          <p className="fine">Spotted a mistake? Edit your answers here. Your other answers stay as they are.</p>
         </aside>
       </div>
       <AnimatePresence>{edit && <EditSheet onClose={close} />}</AnimatePresence>
@@ -338,6 +336,10 @@ export function Steps({ at }: { at: number }) {
     </ol>
   );
 }
+
+/** Return focus to whichever Edit answers button is showing at this screen size. */
+export const focusEditTrigger = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-edit-trigger]')].find((el) => el.offsetParent !== null)?.focus();
 
 export const BackLink = ({ to, label }: { to: () => void; label: string }) => (
   <button type="button" className="back-link" onClick={to}><ArrowLeft size={15} aria-hidden /> {label}</button>

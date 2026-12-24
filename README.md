@@ -4,7 +4,7 @@ An interactive prototype of a small-business insurance journey. Alex Morgan, who
 
 Kept is a made-up insurer, and its brand is our own. Prices, payments and the policy are simulated. No real money moves and no email is sent.
 
-**Live prototype:** `https://<your-github-name>.github.io/<this-repo>/` (see [Publish it](#publish-it))
+**Live prototype:** https://ibrahimweng.github.io/TheBakers/ (live once GitHub Pages is switched on, see [Publish it](#publish-it))
 
 ## Replay it
 
@@ -79,8 +79,8 @@ Any one of these:
 | 06 Generate quote | Progress steps, then £65. Answers and quote are saved before the quote appears. |
 | 07 Review quote | Price, limits, excess and the exclusion, in plain words. |
 | 08 Edit in context | An edit panel over the quote with every saved answer. Employees opens first. Cancel changes nothing. |
-| 09 Recalculate | Progress, then £82 next to the old £65, with "went up by £17 because you corrected employees from 2 to 4. Your cover hasn't changed." |
-| 10 Review and accept | Cover, dates (7 December 2026 to 6 December 2027), 12 × £82 = £984, first payment today, no fees. The acceptance belongs to one quote version. |
+| 09 Recalculate | Progress, then £82 with "was £65" beside it, one sentence on why it went up by £17 a month, and a before-and-after of employees and price. Cover unchanged. |
+| 10 Review and accept | Cover, dates (7 December 2026 to 6 December 2027), 12 × £82 = £984, first payment today, no fees. One acceptance statement names the quote, the 4 employees, the price and the dates. |
 | 11 Checkout | Clearly labelled test checkout, processing state, success. Double clicks and reloads can't pay twice. |
 | 12 Confirmation | Active demo policy DEMO-WB-001, receipt, dates, 4 employees, £82 a month. |
 
@@ -97,6 +97,7 @@ It works on laptop and phone. Every field has a label and inline errors. Statuse
 - **An old price is never quietly reused.** While repricing, or if it fails, £65 is struck through and marked *Out of date*, and checkout is blocked. The corrected answer stays saved, so Try again is one click.
 - **Acceptance belongs to one quote version.** Ticking the box accepts quote KQ-4102 at £82. Any edit after that clears it and says why. That's how "further edits invalidate earlier acceptance" turns into something you can see.
 - **Fail without loss.** Every failure keeps what was entered, names what happened, says what *didn't* happen ("No money was taken", "Trying again won't create a second quote"), and offers one next step.
+- **Say each thing once per page.** Each fact has one home on a page: the price in the price card, the dates in the dates card, the limit as the heading of its cover. The quote's main button sits in the price card, so the next step is visible without scrolling.
 - **One accent, used sparingly.** White, near-black and a single solar green. Green only marks what's current or done, always behind black text. The price card is the one dark block, so your eye lands on it first.
 
 **Trade-offs.**

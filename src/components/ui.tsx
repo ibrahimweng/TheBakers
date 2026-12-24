@@ -106,7 +106,7 @@ export function Choices({ name, legend, hint, error, options, value, onChange }:
   );
 }
 
-export function Btn({ children, kind = 'primary', busy, className = '', ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'quiet' | 'solar' | 'link'; busy?: boolean }) {
+export function Btn({ children, kind = 'primary', busy, className = '', ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'quiet' | 'solar' | 'link' | 'ghost'; busy?: boolean }) {
   return (
     <button type="button" {...rest} className={`btn btn-${kind} ${busy ? 'is-busy' : ''} ${className}`} aria-busy={busy || undefined} aria-disabled={rest.disabled || busy || undefined}>
       {busy && <Loader2 className="spin" size={17} aria-hidden />}

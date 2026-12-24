@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, CreditCard, Lock, Pencil, Printer, RotateCcw, ShieldCheck } from 'lucide-react';
-import { COVER, POLICY_REF, TODAY, gbp, longDate, money, schedule, shortDate } from '../lib/data';
+import { COVER, POSTCODE, TODAY, gbp, longDate, money, schedule, shortDate } from '../lib/data';
 import { go } from '../lib/router';
 import { TEST_DECLINE, TEST_OK, accept, current, endOf, pay, reset, useStore } from '../lib/store';
 import { Btn, Field, Notice, Pill, Rows, soft } from '../components/ui';
 import { Screen } from '../components/Screen';
-import { BackLink, CoverSummary, EditSheet, Steps } from './Quote';
+import { BackLink, CoverSummary, EditSheet, Steps, focusEditTrigger } from './Quote';
 
 /* ---------- 10: review and accept ---------- */
 
@@ -21,7 +21,7 @@ export function Review() {
   const plan = schedule(q.monthly);
   const accepted = s.acceptedId === q.id;
   return (
-    <Screen kicker={`Quote ${q.id} · Willow Bakery`} title="Review and accept" lede="Check the cover, dates and payments. Nothing is charged until you pay." wide>
+    <Screen kicker="Willow Bakery" title="Review and accept" lede="Check the cover, dates and payments. Nothing is charged until you pay." wide>
       <Steps at={1} />
       <BackLink to={() => go('quote')} label="Back to your quote" />
       <div className="quote-grid">
@@ -59,25 +59,19 @@ export function Review() {
         </div>
         <aside className="quote-side">
           <section className="card accept-card" aria-labelledby="acc-h">
-            <h2 id="acc-h">Willow Bakery</h2>
-            <Rows rows={[
-              ['Employees', <b key="e">{q.employees}</b>],
-              ['Price', <b key="p">{gbp(q.monthly)} a month</b>],
-              ['Total', `${gbp(q.monthly * 12)} over 12 months`],
-              ['Cover', `${shortDate(start)} to ${shortDate(end)}`],
-            ]} />
-            <button type="button" className="link change" onClick={() => setEdit(true)} id="edit-answers"><Pencil size={14} aria-hidden /> Edit answers</button>
+            <h2 id="acc-h">Accept your quote</h2>
             <label className={`accept ${accepted ? 'on' : ''}`} htmlFor="accept">
               <input id="accept" type="checkbox" checked={accepted} onChange={(e) => accept(e.target.checked)} />
               <span className="check-box" aria-hidden><Check size={14} /></span>
-              <span>I’ve checked these details and accept this quote: <b>{gbp(q.monthly)} a month</b> for 12 months, <b>{gbp(q.monthly * 12)}</b> in total, with cover from {longDate(start)} to {longDate(end)}.</span>
+              <span>I’ve checked these details and accept quote {q.id} for {s.answers.businessName} with <b>{q.employees} employees</b>: <b>{gbp(q.monthly)} a month</b> for 12 months, {gbp(q.monthly * 12)} in total, with cover from {longDate(start)} to {longDate(end)}.</span>
             </label>
             <Btn kind="primary" className="full" disabled={!accepted} onClick={() => go('checkout')}>Continue to payment <ArrowRight size={16} aria-hidden /></Btn>
-            {!accepted && <p className="fine center">Tick the box to accept the latest quote.</p>}
+            <p className="fine center">{accepted ? 'Nothing is charged until you pay.' : 'Tick the box to accept the latest quote.'}</p>
+            <p className="accept-edit">Something wrong? <button type="button" className="link change" onClick={() => setEdit(true)} data-edit-trigger><Pencil size={14} aria-hidden /> Edit answers</button></p>
           </section>
         </aside>
       </div>
-      <AnimatePresence>{edit && <EditSheet onClose={() => { setEdit(false); setTimeout(() => document.getElementById('edit-answers')?.focus(), 30); }} />}</AnimatePresence>
+      <AnimatePresence>{edit && <EditSheet onClose={() => { setEdit(false); setTimeout(focusEditTrigger, 30); }} />}</AnimatePresence>
     </Screen>
   );
 }
@@ -104,7 +98,7 @@ function cardErrors(c: typeof card) {
   if (!c.cvc.trim()) e.cvc = 'Enter the 3-digit security code.';
   else if (!/^\d{3}$/.test(c.cvc.trim())) e.cvc = 'Enter the 3 digits on the back of the card.';
   if (!c.postcode.trim()) e.postcode = 'Enter the billing postcode.';
-  else if (!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(c.postcode.trim())) e.postcode = 'Enter a UK postcode, like BS1 4QA.';
+  else if (!POSTCODE.test(c.postcode.trim())) e.postcode = 'Enter a UK postcode, like BS1 4QA.';
   return e;
 }
 
@@ -135,7 +129,7 @@ export function Checkout() {
     lock.current = false;
   };
   return (
-    <Screen kicker={`Quote ${q.id} · Willow Bakery`} title="Pay your first month" wide>
+    <Screen kicker="Willow Bakery" title="Pay your first month" wide>
       <Steps at={2} />
       {!busy && <BackLink to={() => go('review')} label="Back to review" />}
       <div className="quote-grid side-first">
@@ -177,15 +171,14 @@ export function Checkout() {
             <Btn kind="solar" type="submit" className="full pay-btn" busy={busy} disabled={busy}>
               {busy ? 'Processing your payment…' : failed ? `Try again: pay ${gbp(q.monthly, true)}` : `Pay ${gbp(q.monthly, true)} now`}
             </Btn>
-            <p className="fine center" aria-live="polite">{busy ? 'Please don’t close this page. This takes a few seconds.' : <><Lock size={12} aria-hidden /> Your first of 12 monthly payments. No extra fees.</>}</p>
+            <p className="fine center" aria-live="polite">{busy ? 'Please don’t close this page. This takes a few seconds.' : <><Lock size={12} aria-hidden /> Payment 1 of 12. The rest are taken on the 7th of each month.</>}</p>
           </form>
         </div>
         <aside className="quote-side">
           <section className="card" aria-labelledby="ord-h">
             <h2 id="ord-h">You’re buying</h2>
             <Rows rows={[
-              ['Business', s.answers.businessName],
-              ['Cover', `Public liability up to ${gbp(COVER.liability)}, ${gbp(money(s.answers.equipmentAmount))} of equipment cover`],
+              ['Cover', 'Public liability and business equipment'],
               ['Employees', String(q.employees)],
               ['Dates', `${shortDate(s.answers.startDate || TODAY)} to ${shortDate(endOf(s.answers.startDate || TODAY))}`],
               ['Price', `${gbp(q.monthly)} a month, ${gbp(q.monthly * 12)} in total`],
@@ -212,8 +205,7 @@ export function Done() {
   const first = s.answers.contactName.split(' ')[0] || 'there';
   const next = schedule(p.monthly)[1];
   return (
-    <Screen kicker={`Policy ${POLICY_REF}`} title={`You’re covered, ${first}.`} lede={`Willow Bakery’s cover is active from ${longDate(p.start)}. We’ve sent the policy and receipt to ${s.answers.email}. (This demo sends no email.)`} wide>
-      <Steps at={4} />
+    <Screen kicker="Purchase complete" title={`You’re covered, ${first}.`} lede={`Your policy and receipt are below. We’ve also sent them to ${s.answers.email}. (This demo sends no email.)`} wide>
       <div className="quote-grid">
         <div className="quote-main">
           <motion.section className="card policy" aria-labelledby="pol-h" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={soft}>

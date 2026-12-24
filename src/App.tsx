@@ -92,7 +92,6 @@ function Rail({ at }: { at: StepId }) {
           );
         })}
       </ol>
-      <p className="rail-note"><CloudCheck size={14} aria-hidden /> Your answers save on this device as you go.</p>
     </nav>
   );
 }
@@ -165,7 +164,7 @@ function DemoTools({ route }: { route: Route }) {
           </motion.section>
         )}
       </AnimatePresence>
-      <button type="button" className="demo-btn" aria-expanded={open} aria-controls="demo-panel" onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="demo-btn" title="Demo tools" aria-expanded={open} aria-controls="demo-panel" onClick={() => setOpen((o) => !o)}>
         <FlaskConical size={15} aria-hidden /> <span className="demo-label">Demo tools</span>
         {(s.demo.failQuote || s.demo.failRecalc) && <span className="demo-armed">failure on</span>}
       </button>
