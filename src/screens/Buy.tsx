@@ -6,10 +6,11 @@ import { ArrowRight, Check, CreditCard, Lock, Pencil, Printer, RotateCcw, Shield
 import { COVER, POSTCODE, TODAY, gbp, longDate, money, schedule, shortDate } from '../lib/data';
 import { go } from '../lib/router';
 import { TEST_DECLINE, TEST_OK, accept, current, endOf, pay, reset, useStore } from '../lib/store';
-import { Btn, Field, Notice, Pill, Rows, soft } from '../components/ui';
+import { Btn, EASE_OUT, Field, Notice, Pill, Rows, soft } from '../components/ui';
 import { Screen } from '../components/Screen';
-import { CoveredHero, Tick } from '../components/Flair';
-import { sfx } from '../lib/sound';
+import { Tick } from '../components/Flair';
+import { Bakery } from '../components/Bakery';
+import { Barcode, ReceiptStage, ReceiptStamp } from '../components/Receipt';
 
 // Set when a payment has just gone through, so the covered page celebrates once (not on every reload).
 let justBought = false;
@@ -203,6 +204,19 @@ const expiry = (v: string) => {
 
 /* ---------- 12: confirmation ---------- */
 
+/** Three columns only when there's room for the receipt with a card either side. */
+function useWide() {
+  const q = '(min-width: 1000px)';
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setWide(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return wide;
+}
+
 export function Done() {
   const s = useStore();
   const p = s.policy!;
@@ -210,50 +224,80 @@ export function Done() {
   const first = s.answers.contactName.split(' ')[0] || 'there';
   const next = schedule(p.monthly)[1];
   const [fresh] = useState(() => { const f = justBought; justBought = false; return f; });
-  useEffect(() => { if (!fresh) return; const t = setTimeout(() => sfx.covered(), 900); return () => clearTimeout(t); }, [fresh]);
+  const [landed, setLanded] = useState(!fresh);
+  const wide = useWide();
+  // The policy slides out to the left of the receipt and the cover to the right; stacked, they rise.
+  const side = (dir: 1 | -1, delay = 0) => ({
+    initial: fresh ? { opacity: 0, x: wide ? dir * 48 : 0, y: wide ? 0 : 18 } : false as const,
+    animate: landed ? { opacity: 1, x: 0, y: 0 } : undefined,
+    transition: { duration: 0.65, ease: EASE_OUT, delay },
+  });
   return (
-    <Screen kicker="Purchase complete" title={`You’re covered, ${first}.`} lede={`Your policy and receipt are below. We’ve also sent them to ${s.answers.email}. (This demo sends no email.)`} wide>
-      <CoveredHero fresh={fresh} />
-      <div className="quote-grid">
-        <div className="quote-main">
-          <motion.section className="card policy" aria-labelledby="pol-h" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
-            <div className="policy-top">
-              <span className="policy-mark" aria-hidden><ShieldCheck size={22} /></span>
-              <div>
-                <h2 id="pol-h">Business insurance · Willow Bakery</h2>
-                <p className="muted">{s.answers.addressLine}, {s.answers.city}, {s.answers.postcode}</p>
-              </div>
-              <Pill tone="good"><Check size={13} aria-hidden /> Active · demo policy</Pill>
+    <Screen kicker="Purchase complete" title={`You’re covered, ${first}.`} lede={`Here are your receipt and policy. We’ve also sent them to ${s.answers.email}. (This demo sends no email.)`} wide>
+      <div className="done-grid">
+        <ReceiptStage fresh={fresh} labelledBy="rec-h" onLanded={() => setLanded(true)}>
+          <div className="rc-head">
+            <Bakery theme="print" still className="rc-logo" />
+            <p className="rc-brand"><b>kept</b> business insurance</p>
+            <h2 id="rec-h" className="rc-title">Payment receipt</h2>
+          </div>
+          <hr className="rc-cut" />
+          <dl className="rc-rows">
+            <div><dt>Receipt</dt><dd>{r.ref}</dd></div>
+            <div><dt>Date</dt><dd>{longDate(r.paidOn)}</dd></div>
+            <div><dt>Card</dt><dd>Test card ending {r.card}</dd></div>
+          </dl>
+          <hr className="rc-cut" />
+          <div className="rc-item">
+            <div><span>Business insurance</span><small>Payment 1 of 12</small></div>
+            <span>{gbp(r.amount, true)}</span>
+          </div>
+          <hr className="rc-cut" />
+          <div className="rc-total">
+            <span>Total paid</span>
+            <b>{gbp(r.amount, true)}</b>
+            <ReceiptStamp>Paid<small>{shortDate(r.paidOn)}</small></ReceiptStamp>
+          </div>
+          <hr className="rc-cut" />
+          <dl className="rc-rows">
+            <div><dt>Next payment</dt><dd>{gbp(next.amount)} on {longDate(next.date)}</dd></div>
+          </dl>
+          <Barcode code={r.ref} />
+          <p className="rc-foot">Thank you, {first}. This demo takes no real money.</p>
+        </ReceiptStage>
+
+        <motion.section className="card policy" aria-labelledby="pol-h" {...side(1)}>
+          <div className="policy-top">
+            <span className="policy-mark" aria-hidden><ShieldCheck size={22} /></span>
+            <div>
+              <h2 id="pol-h">Business insurance · Willow Bakery</h2>
+              <p className="muted">{s.answers.addressLine}, {s.answers.city}, {s.answers.postcode}</p>
             </div>
+            <Pill tone="good"><Check size={13} aria-hidden /> Active · demo policy</Pill>
+          </div>
+          <Rows rows={[
+            ['Policy reference', <b key="r" className="mono">{p.ref}</b>],
+            ['Cover dates', <b key="d">{longDate(p.start)} to {longDate(p.end)}</b>],
+            ['Employees', <b key="e">{p.employees}</b>],
+            ['Price', <b key="p">{gbp(p.monthly)} a month, 12 payments, {gbp(p.total)} in total</b>],
+          ]} />
+        </motion.section>
+
+        <div className="done-right">
+          <motion.section className="card" aria-labelledby="cov-h" {...side(-1, 0.06)}>
+            <h2 id="cov-h">Your cover</h2>
             <Rows rows={[
-              ['Policy reference', <b key="r" className="mono">{p.ref}</b>],
-              ['Cover dates', <b key="d">{longDate(p.start)} to {longDate(p.end)}</b>],
-              ['Employees', <b key="e">{p.employees}</b>],
-              ['Price', <b key="p">{gbp(p.monthly)} a month, 12 payments, {gbp(p.total)} in total</b>],
               ['Public liability', `Up to ${gbp(COVER.liability)}`],
               ['Business equipment', `${gbp(money(s.answers.equipmentAmount))} of cover`],
               ['Equipment excess', `${gbp(COVER.excess)} per equipment claim`],
               ['Not covered', 'Stock spoilage'],
             ]} />
           </motion.section>
-        </div>
-        <aside className="quote-side">
-          <motion.section className="card receipt" aria-labelledby="rec-h" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...soft, delay: 0.08 }}>
-            <h2 id="rec-h">Payment receipt</h2>
-            <p className="receipt-amt">{gbp(r.amount, true)}</p>
-            <p className="muted"><Check size={14} aria-hidden /> Paid {longDate(r.paidOn)}</p>
-            <Rows rows={[
-              ['Receipt', <span key="r" className="mono">{r.ref}</span>],
-              ['Card', `Test card ending ${r.card}`],
-              ['For', 'Payment 1 of 12'],
-              ['Next payment', `${gbp(next.amount)} on ${longDate(next.date)}`],
-            ]} />
-          </motion.section>
-          <div className="done-actions">
+          <motion.div className="done-actions" {...side(-1, 0.12)}>
             <Btn kind="quiet" className="full" onClick={() => window.print()}><Printer size={15} aria-hidden /> Print or save as PDF</Btn>
             <Btn kind="link" className="full" onClick={() => { reset(); go('activity', { replace: true }); }}>Start the demo again</Btn>
-          </div>
-        </aside>
+          </motion.div>
+        </div>
       </div>
     </Screen>
   );

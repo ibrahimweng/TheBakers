@@ -1,4 +1,5 @@
-// Soft clicks, like a good mouse button, and one short chime when the policy is bought.
+// Soft clicks, like a good mouse button. On the covered page the receipt prints, tears and lands,
+// and one short chime plays.
 // Made with the Web Audio API, so there are no files to load. Browsers only allow sound
 // after the first tap or key press. Reviewers can turn it off in Demo tools.
 
@@ -65,6 +66,32 @@ function tick(at = 0, level = 0.1, pitch = 1) {
   o.stop(t + 0.05);
 }
 
+/** A short burst of crackly noise swept through a band-pass filter: paper tearing. */
+function rip(at: number, dur: number, level: number, from: number, to: number) {
+  const a = audio();
+  if (!a || !out) return;
+  const t = a.currentTime + at;
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const k = i / len;
+    const grain = Math.random() < 0.3 ? 1 : 0.3;
+    d[i] = (Math.random() * 2 - 1) * grain * Math.min(1, k * 8) * Math.pow(1 - k, 1.6);
+  }
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const band = a.createBiquadFilter();
+  band.type = 'bandpass';
+  band.Q.value = 0.8;
+  band.frequency.setValueAtTime(from, t);
+  band.frequency.exponentialRampToValueAtTime(to, t + dur);
+  const g = a.createGain();
+  g.gain.value = level;
+  src.connect(band).connect(g).connect(out);
+  src.start(t);
+}
+
 /** A soft bell: a sine with one quiet overtone, fading over about a second. */
 function bell(at: number, freq: number, level: number, dur = 1.2) {
   const a = audio();
@@ -93,6 +120,14 @@ export const sfx = {
   step() { tick(0, 0.05, 1.35); },
   /** The new price has landed. */
   update() { tick(0, 0.08, 1); tick(0.1, 0.09, 1.2); },
+  /** The receipt printing: a quick run of very soft ticks. */
+  print(dur: number) { for (let i = 0, n = Math.floor(dur / 0.055); i < n; i++) tick(i * 0.055 + Math.random() * 0.008, 0.026, 1.45 + (i % 3) * 0.07); },
+  /** The receipt tearing off. */
+  tear() { rip(0, 0.2, 0.2, 1500, 4200); },
+  /** The receipt landing on the page. */
+  land() { tick(0, 0.06, 0.62); },
+  /** The PAID stamp. */
+  stamp() { tick(0, 0.11, 0.5); tick(0.014, 0.04, 0.95); },
   /** You're covered. */
   covered() { tick(0, 0.08, 1.1); bell(0.04, 1318.5, 0.045); bell(0.2, 1975.5, 0.035, 1.5); },
 };

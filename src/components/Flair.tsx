@@ -1,11 +1,10 @@
 // The small moments: the quote bakes in an oven, the price rolls to its new value,
-// ticks draw themselves, and the covered page glows.
+// and ticks draw themselves. The covered page's receipt is in Receipt.tsx.
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { EASE, EASE_OUT } from './ui';
 export { Tick } from './ui';
-import { Bakery } from './Bakery';
 
 /* ---------- 06: the quote bakes ---------- */
 
@@ -86,25 +85,5 @@ export function RollingPrice({ text }: { text: string }) {
         })}
       </span>
     </>
-  );
-}
-
-/* ---------- 12: covered ---------- */
-
-/** The shop at night with its lights on: a soft solar glow breathing round the edge and a few
- *  warm dots drifting up. No confetti. */
-export function CoveredHero({ fresh }: { fresh: boolean }) {
-  const dots = useMemo(() => Array.from({ length: 16 }, (_, i) => {
-    const r = (n: number) => { const x = Math.sin((i + 1) * 9301 + n * 49297) * 233280; return x - Math.floor(x); };
-    return { x: `${5 + r(1) * 90}%`, s: `${2 + r(2) * 4}px`, d: `${7 + r(3) * 7}s`, dl: `${-r(4) * 12}s`, dx: `${(r(5) - 0.5) * 60}px`, o: (0.35 + r(6) * 0.55).toFixed(2), soft: r(7) > 0.6 };
-  }), []);
-  return (
-    <motion.div className={`covered ${fresh ? 'is-fresh' : ''}`} aria-hidden initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE_OUT }}>
-      <div className="cv-glow"><i className="edge" /><i className="floor" /></div>
-      <div className="cv-dots">
-        {dots.map((d, i) => <i key={i} className={d.soft ? 'soft' : ''} style={{ '--x': d.x, '--s': d.s, '--d': d.d, '--dl': d.dl, '--dx': d.dx, '--o': d.o } as React.CSSProperties} />)}
-      </div>
-      <Bakery theme="dark" lit className="cv-art" />
-    </motion.div>
   );
 }

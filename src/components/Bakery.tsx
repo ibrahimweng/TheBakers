@@ -4,6 +4,7 @@
 // (two, then four after the correction); a shield appears with the quote and fills in once the policy is bought, and the
 // door sign turns to OPEN. Purely decorative: every fact it shows is also written on the page.
 
+import { createContext, useContext } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { current, useStore } from '../lib/store';
 import { EASE, EASE_OUT } from './ui';
@@ -23,7 +24,11 @@ const pop = (delay = 0) => ({
 
 const MAX_BAKERS = 5;
 
-export function Bakery({ theme = 'light', lit = false, className = '' }: { theme?: 'light' | 'dark'; lit?: boolean; className?: string }) {
+/** On the receipt the drawing is printed, so it appears already drawn. */
+const Still = createContext(false);
+const st = <T extends object>(still: boolean, o: T) => (still ? { ...o, initial: false as const } : o);
+
+export function Bakery({ theme = 'light', lit = false, still = false, className = '' }: { theme?: 'light' | 'dark' | 'print'; lit?: boolean; still?: boolean; className?: string }) {
   const s = useStore();
   const a = s.answers;
   const built = !!a.activity;
@@ -39,6 +44,7 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
   const fs = name ? Math.max(6, Math.min(10.5, (136 / name.length - 1.2) / 0.6)) : 10;
 
   return (
+    <Still.Provider value={still}>
     <svg className={`bk bk-${theme} ${lit ? 'is-lit' : ''} ${className}`} viewBox="10 0 240 196" aria-hidden focusable="false">
       {/* the plan: always there, faint */}
       <g className="bk-plan">
@@ -49,27 +55,27 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
       <line className="bk-ground" x1="8" y1="182" x2="252" y2="182" />
 
       {/* the shop */}
-      <AnimatePresence>{roof && built && <motion.path key="roof" className="bk-line bk-paper" d="M26 36 L130 6 L234 36 Z" {...pop()} />}</AnimatePresence>
-      <motion.path className="bk-line bk-paper-fill" d="M34 182 V34 a6 6 0 0 1 6 -6 H220 a6 6 0 0 1 6 6 V182" {...draw(built)} />
-      <motion.line className="bk-line" x1="34" y1="76" x2="226" y2="76" {...draw(built, 0.25)} />
+      <AnimatePresence>{roof && built && <motion.path key="roof" className="bk-line bk-paper" d="M26 36 L130 6 L234 36 Z" {...st(still, pop())} />}</AnimatePresence>
+      <motion.path className="bk-line bk-paper-fill" d="M34 182 V34 a6 6 0 0 1 6 -6 H220 a6 6 0 0 1 6 6 V182" {...st(still, draw(built))} />
+      <motion.line className="bk-line" x1="34" y1="76" x2="226" y2="76" {...st(still, draw(built, 0.25))} />
 
       {/* the sign */}
-      <motion.rect className="bk-sign" x="56" y="38" width="148" height="24" rx="6" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: built ? 1 : 0, scale: built ? 1 : 0.9 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.35 }} style={{ transformBox: 'fill-box', originX: 0.5, originY: 0.5 }} />
+      <motion.rect className="bk-sign" x="56" y="38" width="148" height="24" rx="6" initial={still ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: built ? 1 : 0, scale: built ? 1 : 0.9 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.35 }} style={{ transformBox: 'fill-box', originX: 0.5, originY: 0.5 }} />
       <AnimatePresence mode="wait">
         {built && name && (
-          <motion.text key={name} className="bk-sign-text" x="130" y="50" dominantBaseline="central" textAnchor="middle" style={{ fontSize: fs }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.35, ease: EASE_OUT }}>
+          <motion.text key={name} className="bk-sign-text" x="130" y="50" dominantBaseline="central" textAnchor="middle" style={{ fontSize: fs }} initial={still ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.35, ease: EASE_OUT }}>
             {name}
           </motion.text>
         )}
       </AnimatePresence>
       <AnimatePresence>
-        {built && est && <motion.text key={est} className="bk-est" x="130" y="70" textAnchor="middle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>EST. {est}</motion.text>}
+        {built && est && <motion.text key={est} className="bk-est" x="130" y="70" textAnchor="middle" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>EST. {est}</motion.text>}
       </AnimatePresence>
 
       {/* the awning: stripes drop in one after another */}
       {built && (
         <g>
-          <motion.rect className="bk-ink" x="38" y="78" width="184" height="4" rx="2" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.5 }} style={{ transformBox: 'fill-box', originX: 0.5 }} />
+          <motion.rect className="bk-ink" x="38" y="78" width="184" height="4" rx="2" initial={still ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.5 }} style={{ transformBox: 'fill-box', originX: 0.5 }} />
           {Array.from({ length: 10 }, (_, i) => {
             const x = 40 + i * 18;
             return (
@@ -77,7 +83,7 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
                 key={i}
                 className={`bk-line ${i % 2 ? 'bk-paper' : 'bk-solar'}`}
                 d={`M${x} 82 H${x + 18} V92 a9 9 0 0 1 -18 0 Z`}
-                initial={{ scaleY: 0 }}
+                initial={still ? false : { scaleY: 0 }}
                 animate={{ scaleY: 1 }}
                 transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.6 + i * 0.04 }}
                 style={{ transformBox: 'fill-box', originY: 0 }}
@@ -88,14 +94,14 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
       )}
 
       {/* the window and door */}
-      <motion.rect className="bk-line bk-glass" x="46" y="102" width="104" height="40" rx="5" {...draw(built, 0.4)} />
-      <motion.line className="bk-line thin" x1="50" y1="132" x2="146" y2="132" {...draw(built, 0.7)} />
-      <motion.rect className="bk-line bk-paper-fill" x="166" y="102" width="42" height="80" rx="4" {...draw(built, 0.5)} />
-      <motion.rect className="bk-line bk-glass thin" x="173" y="109" width="28" height="26" rx="3" {...draw(built, 0.8)} />
-      {built && <motion.circle className="bk-ink" cx="174" cy="150" r="2.2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} />}
+      <motion.rect className="bk-line bk-glass" x="46" y="102" width="104" height="40" rx="5" {...st(still, draw(built, 0.4))} />
+      <motion.line className="bk-line thin" x1="50" y1="132" x2="146" y2="132" {...st(still, draw(built, 0.7))} />
+      <motion.rect className="bk-line bk-paper-fill" x="166" y="102" width="42" height="80" rx="4" {...st(still, draw(built, 0.5))} />
+      <motion.rect className="bk-line bk-glass thin" x="173" y="109" width="28" height="26" rx="3" {...st(still, draw(built, 0.8))} />
+      {built && <motion.circle className="bk-ink" cx="174" cy="150" r="2.2" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} />}
       <AnimatePresence>
         {s.policy && (
-          <motion.g key="open" {...pop(0.9)}>
+          <motion.g key="open" {...st(still, pop(0.9))}>
             <rect className="bk-solar" x="176" y="116" width="22" height="10" rx="2" />
             <text className="bk-open" x="187" y="121.4" dominantBaseline="central" textAnchor="middle">OPEN</text>
           </motion.g>
@@ -105,7 +111,7 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
       {/* equipment cover: an oven and a stand mixer at the back of the window */}
       <AnimatePresence>
         {built && a.coverEquipment && (
-          <motion.g key="oven" {...pop(0.1)}>
+          <motion.g key="oven" {...st(still, pop(0.1))}>
             <rect className="bk-line thin bk-paper" x="114" y="106" width="30" height="26" rx="3" />
             <rect className="bk-oven-glow" x="118" y="114" width="22" height="13" rx="2" />
             <circle className="bk-ink" cx="120" cy="110" r="1.5" />
@@ -113,7 +119,7 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
           </motion.g>
         )}
         {built && a.coverEquipment && (
-          <motion.g key="mixer" {...pop(0.2)}>
+          <motion.g key="mixer" {...st(still, pop(0.2))}>
             <rect className="bk-ink" x="53" y="128.5" width="21" height="3.5" rx="1.5" />
             <rect className="bk-ink" x="68.5" y="108" width="4" height="21" rx="1.5" />
             <rect className="bk-ink" x="54" y="105" width="20" height="8" rx="4" />
@@ -130,7 +136,7 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
       <AnimatePresence>
         {Array.from({ length: shown }, (_, i) => <Baker key={i} cx={58 + i * 24} delay={i * 0.08} />)}
         {staff > shown && (
-          <motion.g key={`more-${staff}`} {...pop(0.3)}>
+          <motion.g key={`more-${staff}`} {...st(still, pop(0.3))}>
             <rect className="bk-ink" x={58 + shown * 24 - 11} y="167" width="22" height="13" rx="6.5" />
             <text className="bk-more" x={58 + shown * 24} y="173.9" dominantBaseline="central" textAnchor="middle">+{staff - shown}</text>
           </motion.g>
@@ -140,7 +146,7 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
       {/* a stall or van gets wheels */}
       <AnimatePresence>
         {built && wheels && [78, 182].map((x) => (
-          <motion.g key={`w${x}`} {...pop(0.2)}>
+          <motion.g key={`w${x}`} {...st(still, pop(0.2))}>
             <circle className="bk-ink" cx={x} cy="182" r="10" />
             <circle className="bk-paper" cx={x} cy="182" r="3.5" />
           </motion.g>
@@ -150,21 +156,23 @@ export function Bakery({ theme = 'light', lit = false, className = '' }: { theme
       {/* the shield: outlined with a quote, solar once bought */}
       <AnimatePresence>
         {shield !== 'none' && (
-          <motion.g key="shield" {...pop(0.15)}>
+          <motion.g key="shield" {...st(still, pop(0.15))}>
             <path className={`bk-shield is-${shield}`} d="M222 12 l13 5 v10 c0 9 -6 15 -13 18 c-7 -3 -13 -9 -13 -18 v-10 Z" />
             {shield === 'covered' && (
-              <motion.path className="bk-shield-tick" d="M216.5 28.5 l4 4 l7.5 -8.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5, ease: EASE, delay: 1.1 }} />
+              <motion.path className="bk-shield-tick" d="M216.5 28.5 l4 4 l7.5 -8.5" initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5, ease: EASE, delay: 1.1 }} />
             )}
           </motion.g>
         )}
       </AnimatePresence>
     </svg>
+    </Still.Provider>
   );
 }
 
 function Baker({ cx, delay }: { cx: number; delay: number }) {
+  const still = useContext(Still);
   return (
-    <motion.g {...pop(delay)}>
+    <motion.g {...st(still, pop(delay))}>
       <path className="bk-line thin bk-paper" d={`M${cx - 8} 182 V169 a8 8 0 0 1 16 0 V182`} />
       <rect className="bk-solar" x={cx - 4} y="170" width="8" height="9" rx="1.5" />
       <circle className="bk-line thin bk-paper" cx={cx} cy="155.5" r="5.5" />
@@ -175,8 +183,9 @@ function Baker({ cx, delay }: { cx: number; delay: number }) {
 
 /** The window display: loaves and a croissant, coffee and cake, a covered dish, or a crate of bread. */
 function Display({ kind }: { kind: string }) {
+  const still = useContext(Still);
   return (
-    <motion.g {...pop(0.15)}>
+    <motion.g {...st(still, pop(0.15))}>
       {kind === 'bakery' && (
         <>
           <path className="bk-line thin bk-paper" d="M78 132 C78 118 100 118 100 132 Z" />
