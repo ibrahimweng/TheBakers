@@ -620,24 +620,19 @@ input:checked + .check-box .tick path, .choice.on .tick path { stroke-dashoffset
 .rc-shine { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.9; }
 .rc-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .rc-logo { width: 168px; margin-bottom: 8px; }
-.rc-brand { font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
-.rc-brand b { font: 650 13px var(--font); letter-spacing: -0.02em; text-transform: none; color: var(--ink); margin-right: 4px; }
+.rc-brand { font: 650 16px var(--font); letter-spacing: -0.03em; }
 .rc-title { margin-top: 10px; font: 600 15px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
 .rc-cut { border: 0; border-top: 1.5px dashed rgba(23, 23, 23, 0.26); margin: 14px 0; }
 .rc-rows { display: flex; flex-direction: column; gap: 5px; }
 .rc-rows > div { display: flex; justify-content: space-between; gap: 16px; }
 .rc-rows dt { color: var(--ink-3); text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.08em; padding-top: 1px; flex: none; }
 .rc-rows dd { text-align: right; font-variant-numeric: tabular-nums; }
-.rc-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.rc-item > div { display: flex; flex-direction: column; }
-.rc-item small { color: var(--ink-3); font-size: 12px; }
 .rc-total { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 2px 0; }
 .rc-total > span { text-transform: uppercase; font-size: 12px; letter-spacing: 0.12em; font-weight: 600; }
 .rc-total > b { font: 600 28px var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.rc-stamp { position: absolute; left: 34%; top: -14px; display: inline-flex; flex-direction: column; align-items: center; padding: 5px 12px 4px; border-radius: 9px; background: var(--solar); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 3.5px var(--solar), inset 0 0 0 4.5px var(--ink); font: 800 17px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; pointer-events: none; mix-blend-mode: multiply; }
-.rc-stamp small { font: 600 8.5px/1.3 var(--mono); letter-spacing: 0.12em; margin-top: 2px; }
+.rc-stamp { position: absolute; left: 36%; top: -8px; display: inline-flex; flex-direction: column; align-items: center; padding: 7px 13px 6px; border-radius: 9px; background: var(--solar); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 3.5px var(--solar), inset 0 0 0 4.5px var(--ink); font: 800 17px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; pointer-events: none; mix-blend-mode: multiply; }
 .rc-barcode { display: block; width: 100%; height: 34px; margin-top: 18px; fill: var(--ink); }
-.rc-foot { margin-top: 10px; text-align: center; font-size: 11.5px; color: var(--ink-2); text-wrap: balance; }
+.rc-foot { margin-top: 10px; text-align: center; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); }
 
 @media (max-width: 999px) {
   .done-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "receipt receipt" "policy cover"; gap: 6px 18px; }

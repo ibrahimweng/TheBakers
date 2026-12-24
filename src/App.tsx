@@ -106,7 +106,8 @@ const firstOpen = () => allowed('check', getState());
 
 function SaveState() {
   const { savedAt, policy } = useStore();
-  if (policy) return <span className="save-state"><Check size={14} aria-hidden /> Policy active</span>;
+  // Once bought, the policy card says it's active; the top bar doesn't repeat it.
+  if (policy) return null;
   return (
     <span className="save-state" title="Saved in this browser. Close the tab and come back to carry on.">
       <CloudCheck size={15} aria-hidden /> <span className="save-text">{savedAt ? 'Saved on this device' : 'Saves as you go'}</span>

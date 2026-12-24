@@ -238,7 +238,7 @@ export function Done() {
         <ReceiptStage fresh={fresh} labelledBy="rec-h" onLanded={() => setLanded(true)}>
           <div className="rc-head">
             <Bakery theme="print" still className="rc-logo" />
-            <p className="rc-brand"><b>kept</b> business insurance</p>
+            <p className="rc-brand">kept</p>
             <h2 id="rec-h" className="rc-title">Payment receipt</h2>
           </div>
           <hr className="rc-cut" />
@@ -246,32 +246,28 @@ export function Done() {
             <div><dt>Receipt</dt><dd>{r.ref}</dd></div>
             <div><dt>Date</dt><dd>{longDate(r.paidOn)}</dd></div>
             <div><dt>Card</dt><dd>Test card ending {r.card}</dd></div>
+            <div><dt>For</dt><dd>Payment 1 of 12</dd></div>
           </dl>
-          <hr className="rc-cut" />
-          <div className="rc-item">
-            <div><span>Business insurance</span><small>Payment 1 of 12</small></div>
-            <span>{gbp(r.amount, true)}</span>
-          </div>
           <hr className="rc-cut" />
           <div className="rc-total">
             <span>Total paid</span>
             <b>{gbp(r.amount, true)}</b>
-            <ReceiptStamp>Paid<small>{shortDate(r.paidOn)}</small></ReceiptStamp>
+            <ReceiptStamp>Paid</ReceiptStamp>
           </div>
           <hr className="rc-cut" />
           <dl className="rc-rows">
             <div><dt>Next payment</dt><dd>{gbp(next.amount)} on {longDate(next.date)}</dd></div>
           </dl>
           <Barcode code={r.ref} />
-          <p className="rc-foot">Thank you, {first}. This demo takes no real money.</p>
+          <p className="rc-foot">Thank you</p>
         </ReceiptStage>
 
         <motion.section className="card policy" aria-labelledby="pol-h" {...side(1)}>
           <div className="policy-top">
             <span className="policy-mark" aria-hidden><ShieldCheck size={22} /></span>
             <div>
-              <h2 id="pol-h">Business insurance · Willow Bakery</h2>
-              <p className="muted">{s.answers.addressLine}, {s.answers.city}, {s.answers.postcode}</p>
+              <h2 id="pol-h">Your policy</h2>
+              <p className="muted">{s.answers.businessName}, {s.answers.addressLine}, {s.answers.city}, {s.answers.postcode}</p>
             </div>
             <Pill tone="good"><Check size={13} aria-hidden /> Active · demo policy</Pill>
           </div>
