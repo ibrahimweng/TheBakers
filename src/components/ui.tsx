@@ -21,6 +21,15 @@ export function Logo() {
   );
 }
 
+/** A tick that draws itself when its box or choice is selected. */
+export function Tick({ size = 14 }: { size?: number }) {
+  return (
+    <svg className="tick" viewBox="0 0 16 16" width={size} height={size} aria-hidden focusable="false">
+      <path d="M3.5 8.6 L6.6 11.6 L12.6 4.8" />
+    </svg>
+  );
+}
+
 export function ErrorText({ id, text }: { id: string; text?: string }) {
   return (
     <AnimatePresence initial={false}>
@@ -99,6 +108,7 @@ export function Choices({ name, legend, hint, error, options, value, onChange }:
               <span className="choice-label">{o.label}</span>
               {o.hint && <span className="choice-hint">{o.hint}</span>}
             </span>
+            <span className="choice-tick" aria-hidden><Tick size={13} /></span>
           </label>
         ))}
       </div>

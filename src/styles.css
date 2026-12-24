@@ -507,3 +507,115 @@ input[type='date']::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
   .quote-grid { grid-template-columns: 1fr; }
   .card { box-shadow: inset 0 0 0 1px #ccc; break-inside: avoid; }
 }
+
+/* ======================================================================
+   Flair: the bakery drawing, the oven, the rolling price, drawn ticks,
+   the covered glow. Quiet by default, and still for reduced motion.
+   ====================================================================== */
+
+/* ---------- the bakery drawing ---------- */
+.bk { display: block; width: 100%; height: auto; overflow: visible;
+  --bk-line: var(--ink); --bk-paper: #fff; --bk-glass: #f1f1ec; --bk-plan: rgba(23, 23, 23, 0.22); --bk-sign: var(--ink); --bk-sign-text: #fff; --bk-est: var(--ink-3); }
+.bk-dark { --bk-line: rgba(255, 255, 255, 0.92); --bk-paper: #222; --bk-glass: #2a2a2a; --bk-plan: rgba(255, 255, 255, 0.18); --bk-sign: #fff; --bk-sign-text: var(--ink); --bk-est: rgba(255, 255, 255, 0.6); }
+.bk-plan * { fill: none; stroke: var(--bk-plan); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.bk-ground { stroke: var(--bk-line); stroke-width: 1.4; stroke-linecap: round; }
+.bk-line { stroke: var(--bk-line); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.bk-line.thin { stroke-width: 1.25; }
+.bk-paper, .bk-paper-fill { fill: var(--bk-paper); }
+.bk-glass { fill: var(--bk-glass); }
+.bk-solar { fill: var(--solar); }
+.bk-ink { fill: var(--bk-line); }
+.bk-sign { fill: var(--bk-sign); }
+.bk-sign-text { fill: var(--bk-sign-text); font-family: var(--mono); font-weight: 600; letter-spacing: 1.2px; }
+.bk-est { fill: var(--bk-est); font: 500 7px var(--mono); letter-spacing: 1px; }
+.bk-open { fill: var(--ink); font: 700 5.6px var(--mono); letter-spacing: 0.6px; }
+.bk-more { fill: var(--bk-paper); font: 600 7px var(--mono); }
+.bk-oven-glow { fill: var(--solar); }
+.bk-steam { opacity: 0.6; }
+.bk-shield { stroke-width: 1.6; stroke-linejoin: round; transition: fill 0.5s var(--ease), stroke 0.5s var(--ease); }
+.bk-shield.is-quoted { fill: var(--bk-paper); stroke: var(--bk-line); }
+.bk-shield.is-covered { fill: var(--solar); stroke: var(--bk-line); }
+.bk-shield-tick { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* lights on, once covered */
+.bk.is-lit .bk-glass { fill: rgba(228, 242, 34, 0.30); }
+.bk.is-lit .bk-shield.is-covered { filter: drop-shadow(0 0 6px rgba(228, 242, 34, 0.7)); }
+.bk.is-lit .bk-glass:first-of-type { filter: drop-shadow(0 0 10px rgba(228, 242, 34, 0.35)); }
+
+.art-panel { border-radius: 18px; background: var(--surface-2); padding: 12px 14px 0; overflow: hidden; }
+.rail-art { margin-bottom: 22px; }
+.answers-card .art-panel { margin: -4px -4px 16px; display: flex; justify-content: center; }
+.answers-card .art-panel .bk { max-width: 236px; }
+.bake-strip { display: none; }
+
+/* ---------- 06: the quote bakes ---------- */
+.gen-wrap { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; align-items: center; max-width: 720px; }
+.oven { width: 170px; height: 166px; }
+.oven-body { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.oven-rule, .oven-tray { stroke: var(--ink); stroke-width: 1.4; }
+.oven-tray { stroke: var(--line-2); stroke-width: 2; stroke-linecap: round; }
+.oven-knob { fill: #fff; stroke: var(--ink); stroke-width: 1.6; }
+.oven-dial { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.oven-display { fill: var(--ink); }
+.oven-temp { fill: var(--solar); font: 600 9.5px var(--mono); font-variant-numeric: tabular-nums; }
+.oven-handle, .oven-foot { fill: var(--ink); }
+.oven-window { fill: var(--surface-2); stroke: var(--ink); stroke-width: 1.6; }
+.oven-warm { fill: var(--solar); pointer-events: none; }
+.oven-loaf { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.oven-score { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+.oven-heat path { fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linecap: round; animation: heat 2.2s var(--ease) infinite; }
+.oven-heat path:nth-child(2) { animation-delay: 0.45s; }
+.oven-heat path:nth-child(3) { animation-delay: 0.9s; }
+@keyframes heat { 0% { transform: translateY(4px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
+
+/* ---------- 09: the price rolls ---------- */
+.roll { display: inline-flex; }
+.roll-digit { display: inline-block; height: 1em; overflow: hidden; vertical-align: top; }
+.roll-drum { display: flex; flex-direction: column; }
+.roll-drum > span { display: block; height: 1em; line-height: 1; text-align: center; }
+.delta { align-self: center; display: inline-flex; padding: 3px 9px; border-radius: 999px; background: var(--solar); color: var(--ink); font: 600 13.5px var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- lively choices ---------- */
+.tick path { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset 0.4s var(--ease-out) 0.06s; }
+input:checked + .check-box .tick path, .choice.on .tick path { stroke-dashoffset: 0; }
+.choice-tick { flex: none; margin-left: auto; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: var(--solar); color: var(--ink); opacity: 0; transform: scale(0.4); transition: opacity 0.25s var(--ease), transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.choice.on .choice-tick { opacity: 1; transform: scale(1); }
+.choice, .cover-head, .accept { transition-property: background, box-shadow, transform; transition-duration: 0.25s, 0.25s, 0.18s; transition-timing-function: var(--ease), var(--ease), var(--ease-out); }
+.choice:active, .cover-head:active, .accept:active { transform: scale(0.988); }
+.btn > svg:last-child:not(:first-child) { transition: transform 0.35s var(--ease-out); }
+.btn:hover:not(:disabled) > svg:last-child:not(:first-child) { transform: translateX(3px); }
+.btn:active:not(:disabled) > svg:last-child:not(:first-child) { transform: translateX(6px); }
+.demo-sound { display: flex; align-items: center; gap: 10px; font-size: 14.5px; margin-top: 2px; }
+
+/* ---------- 12: covered ---------- */
+.covered { position: relative; height: 236px; border-radius: var(--r-xl); background: var(--ink); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 18px; isolation: isolate; }
+.cv-art { position: relative; z-index: 2; width: auto; height: 206px; margin-bottom: -2px; }
+.cv-glow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.cv-glow i { position: absolute; display: block; }
+.cv-glow .edge { inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(228, 242, 34, 0.5), inset 0 0 26px 2px rgba(228, 242, 34, 0.32), inset 0 0 90px 6px rgba(228, 242, 34, 0.07); animation: cvPulse 3.8s ease-in-out infinite; }
+.cv-glow .floor { left: -10%; right: -10%; bottom: -40%; height: 80%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(228, 242, 34, 0.26), rgba(228, 242, 34, 0.07) 45%, rgba(228, 242, 34, 0) 70%); animation: cvPulse 3.8s ease-in-out 0.6s infinite; }
+.covered.is-fresh .cv-glow { animation: cvIn 1.6s var(--ease-out) both; }
+@keyframes cvIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes cvPulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+.cv-dots { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.cv-dots i { position: absolute; left: var(--x); bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #f8ffb0; box-shadow: 0 0 calc(var(--s) * 2.4) calc(var(--s) * 0.5) rgba(228, 242, 34, 0.55); opacity: 0; animation: cvFloat var(--d) linear var(--dl) infinite; }
+.cv-dots i.soft { filter: blur(1.3px); }
+@keyframes cvFloat { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 14% { opacity: var(--o); } 76% { opacity: var(--o); } 100% { transform: translate3d(var(--dx), -250px, 0); opacity: 0; } }
+
+@media (max-width: 980px) {
+  .bake-strip { display: flex; justify-content: center; align-items: flex-end; height: 112px; margin: 0 auto 22px; width: 100%; max-width: 640px; border-radius: 20px; background: var(--surface-2); padding-top: 10px; overflow: hidden; }
+  .bake-strip .bk { width: auto; height: 100%; }
+}
+@media (max-width: 640px) {
+  .bake-strip { height: 96px; margin-bottom: 18px; }
+  .gen-wrap { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .oven { width: 128px; height: 125px; margin: 0 auto; }
+  .covered { height: 190px; }
+  .cv-art { height: 166px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-dots { display: none; }
+  .oven-heat path { opacity: 0.6; }
+}
+@media print {
+  .covered, .art-panel, .bake-strip { display: none !important; }
+}

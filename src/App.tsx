@@ -8,6 +8,8 @@ import { Btn, EASE, Logo } from './components/ui';
 import { Activity, CheckAnswers, Cover, Details, History, Premises, startQuote } from './screens/Questions';
 import { QuoteScreen } from './screens/Quote';
 import { Checkout, Done, Review } from './screens/Buy';
+import { Bakery } from './components/Bakery';
+import { onSoundChange, setSound, soundOn, wireSounds } from './lib/sound';
 
 const QUESTION_IDS = QUESTIONS.map((q) => q.id) as string[];
 
@@ -20,6 +22,7 @@ export default function App() {
   const landed = useRef(route);
   useEffect(() => { if (route !== landed.current && getState().resumed) dismissResumed(); }, [route]);
   const isQuestion = QUESTION_IDS.includes(route);
+  useEffect(() => wireSounds(), []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -36,6 +39,7 @@ export default function App() {
         {isQuestion ? (
           <div className="q-layout">
             <Rail at={route as StepId} />
+            <div className="bake-strip" aria-hidden><Bakery /></div>
             <Page route={route} fromCheck={fromCheck && route === want} />
           </div>
         ) : (
@@ -71,7 +75,9 @@ function Rail({ at }: { at: StepId }) {
   const s = useStore();
   const i = QUESTIONS.findIndex((q) => q.id === at);
   return (
-    <nav className="rail" aria-label="Quote steps">
+    <div className="rail">
+    <div className="art-panel rail-art"><Bakery /></div>
+    <nav aria-label="Quote steps">
       <p className="rail-head">Your quote</p>
       <ol>
         {QUESTIONS.map((q, n) => {
@@ -93,6 +99,7 @@ function Rail({ at }: { at: StepId }) {
         })}
       </ol>
     </nav>
+    </div>
   );
 }
 const firstOpen = () => allowed('check', getState());
@@ -126,6 +133,8 @@ function Resumed() {
 function DemoTools({ route }: { route: Route }) {
   const s = useStore();
   const [open, setOpen] = useState(false);
+  const [sound, setSoundState] = useState(soundOn());
+  useEffect(() => onSoundChange(() => setSoundState(soundOn())), []);
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
@@ -159,6 +168,7 @@ function DemoTools({ route }: { route: Route }) {
               <label><input type="checkbox" checked={s.demo.failQuote} onChange={(e) => setDemo({ failQuote: e.target.checked })} /> Make the next quote fail</label>
               <label><input type="checkbox" checked={s.demo.failRecalc} onChange={(e) => setDemo({ failRecalc: e.target.checked })} /> Make the next price update fail</label>
             </fieldset>
+            <label className="demo-sound"><input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Sounds</label>
             <p className="demo-note">To see a declined payment, pay with <code>4000 0000 0000 0002</code>. To resume, close this tab and open the link again.</p>
             <Btn kind="primary" className="full" onClick={() => { reset(); setOpen(false); go('activity', { replace: true }); }}><RotateCcw size={15} aria-hidden /> Reset the demo</Btn>
           </motion.section>

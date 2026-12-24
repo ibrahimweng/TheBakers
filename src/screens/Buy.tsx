@@ -8,6 +8,11 @@ import { go } from '../lib/router';
 import { TEST_DECLINE, TEST_OK, accept, current, endOf, pay, reset, useStore } from '../lib/store';
 import { Btn, Field, Notice, Pill, Rows, soft } from '../components/ui';
 import { Screen } from '../components/Screen';
+import { CoveredHero, Tick } from '../components/Flair';
+import { sfx } from '../lib/sound';
+
+// Set when a payment has just gone through, so the covered page celebrates once (not on every reload).
+let justBought = false;
 import { BackLink, CoverSummary, EditSheet, Steps, focusEditTrigger } from './Quote';
 
 /* ---------- 10: review and accept ---------- */
@@ -62,7 +67,7 @@ export function Review() {
             <h2 id="acc-h">Accept your quote</h2>
             <label className={`accept ${accepted ? 'on' : ''}`} htmlFor="accept">
               <input id="accept" type="checkbox" checked={accepted} onChange={(e) => accept(e.target.checked)} />
-              <span className="check-box" aria-hidden><Check size={14} /></span>
+              <span className="check-box" aria-hidden><Tick /></span>
               <span>I’ve checked these details and accept quote {q.id} for {s.answers.businessName} with <b>{q.employees} employees</b>: <b>{gbp(q.monthly)} a month</b> for 12 months, {gbp(q.monthly * 12)} in total, with cover from {longDate(start)} to {longDate(end)}.</span>
             </label>
             <Btn kind="primary" className="full" disabled={!accepted} onClick={() => go('checkout')}>Continue to payment <ArrowRight size={16} aria-hidden /></Btn>
@@ -115,7 +120,7 @@ export function Checkout() {
   const errRef = useRef<HTMLDivElement>(null);
   useEffect(() => { Object.assign(card, c); }, [c]);
   useEffect(() => { if (failed) errRef.current?.focus(); }, [failed, s.pay.attempts]);
-  useEffect(() => { if (s.pay.status === 'paid') go('done', { replace: true }); }, [s.pay.status]);
+  useEffect(() => { if (s.pay.status === 'paid') { justBought = true; go('done', { replace: true }); } }, [s.pay.status]);
   const put = (k: keyof typeof card) => (v: string) => setC((x) => ({ ...x, [k]: k === 'number' ? groups(v) : k === 'postcode' ? v.toUpperCase() : k === 'cvc' ? digits(v).slice(0, 3) : k === 'expiry' ? expiry(v) : v }));
   const submit = async () => {
     if (lock.current || busy) return;
@@ -204,8 +209,11 @@ export function Done() {
   const r = s.receipt!;
   const first = s.answers.contactName.split(' ')[0] || 'there';
   const next = schedule(p.monthly)[1];
+  const [fresh] = useState(() => { const f = justBought; justBought = false; return f; });
+  useEffect(() => { if (!fresh) return; const t = setTimeout(() => sfx.covered(), 900); return () => clearTimeout(t); }, [fresh]);
   return (
     <Screen kicker="Purchase complete" title={`You’re covered, ${first}.`} lede={`Your policy and receipt are below. We’ve also sent them to ${s.answers.email}. (This demo sends no email.)`} wide>
+      <CoveredHero fresh={fresh} />
       <div className="quote-grid">
         <div className="quote-main">
           <motion.section className="card policy" aria-labelledby="pol-h" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={soft}>

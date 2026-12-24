@@ -58,6 +58,8 @@ Open **Demo tools** in the bottom corner. It sits apart from the product and is 
 | Acceptance no longer counts | Accept the quote, then edit any answer. You're asked to accept again. |
 | Payment fails | Pay with `4000 0000 0000 0002`. Your card details and the accepted £82 stay. Switch to 4242 and pay once. |
 
+The prototype makes soft click sounds, and a short chime when the policy is bought. Untick *Sounds* in Demo tools to turn them off. Anyone who has reduced motion turned on in their device settings gets the same journey without the animation.
+
 ### Reset
 
 Any one of these:
@@ -99,6 +101,7 @@ It works on laptop and phone. Every field has a label and inline errors. Statuse
 - **Fail without loss.** Every failure keeps what was entered, names what happened, says what *didn't* happen ("No money was taken", "Trying again won't create a second quote"), and offers one next step.
 - **Say each thing once per page.** Each fact has one home on a page: the price in the price card, the dates in the dates card, the limit as the heading of its cover. The quote's main button sits in the price card, so the next step is visible without scrolling.
 - **One accent, used sparingly.** White, near-black and a single solar green. Green only marks what's current or done, always behind black text. The price card is the one dark block, so your eye lands on it first.
+- **Flair that reflects the answers.** A line drawing of the bakery fills in as you answer: the shop draws itself when you pick the activity, the name goes on the sign, an oven appears with equipment cover, and there's one little baker per employee. When the count is corrected from 2 to 4, two more bakers step out beside the new price, which shows the reason for the change without more words. The quote "bakes" in an oven while it's made, the price rolls from £65 to £82, and the covered page lights the shop up. All of it is decorative. Every fact it shows is also written on the page, the questions stay plain, and none of it moves for people who prefer reduced motion.
 
 **Trade-offs.**
 
@@ -139,3 +142,6 @@ Vite, React 19, TypeScript, Motion for easing, Lucide icons, Geist fonts.
 - `src/lib/data.ts`: fixed demo facts (date, the two rates, cover), validation and formatting.
 - `src/lib/router.ts`: one address per screen, and guards so nobody can jump past an unfinished step or into checkout with an out-of-date price.
 - `src/screens/`: `Questions.tsx` (01 to 05), `Quote.tsx` (06 to 09 and the edit panel), `Buy.tsx` (10 to 12).
+- `src/components/Bakery.tsx`: the bakery drawing, built from the saved answers.
+- `src/components/Flair.tsx`: the oven, the rolling price and the covered glow.
+- `src/lib/sound.ts`: the soft clicks and the chime, made in the browser with no audio files.

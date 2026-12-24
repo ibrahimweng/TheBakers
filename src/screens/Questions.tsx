@@ -8,6 +8,7 @@ import { QUESTIONS, go, type StepId } from '../lib/router';
 import { generate, markDone, setAnswers, useStore, type Answers } from '../lib/store';
 import { Btn, Choices, ErrorText, Field, Notice, Rows, soft } from '../components/ui';
 import { Screen } from '../components/Screen';
+import { Tick } from '../components/Flair';
 
 const order = QUESTIONS.map((q) => q.id) as StepId[];
 
@@ -117,7 +118,7 @@ function CoverCard({ id, icon, title, text, checked, onToggle, children }: { id:
     <div className={`cover-card ${checked ? 'on' : ''}`}>
       <label className="cover-head" htmlFor={id}>
         <input type="checkbox" id={id} checked={checked} onChange={(e) => onToggle(e.target.checked)} />
-        <span className="check-box" aria-hidden><Check size={14} /></span>
+        <span className="check-box" aria-hidden><Tick /></span>
         <span className="cover-icon" aria-hidden>{icon}</span>
         <span className="cover-title">
           <strong>{title}</strong>

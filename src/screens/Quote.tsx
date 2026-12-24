@@ -10,6 +10,9 @@ import { GEN_STAGES, applyEdit, current, employeesOf, generate, previous, recalc
 import { Btn, Choices, Field, Notice, Pill, Rows, EASE_OUT, soft } from '../components/ui';
 import { Screen } from '../components/Screen';
 import { CoverFacts } from './Questions';
+import { Oven, RollingPrice } from '../components/Flair';
+import { Bakery } from '../components/Bakery';
+import { sfx } from '../lib/sound';
 
 /* ---------- 06: making the quote ---------- */
 
@@ -17,6 +20,7 @@ function Generating() {
   const s = useStore();
   // Back after a reload: the application was submitted, so carry on making the same quote.
   useEffect(() => { if (s.gen === 'idle' && !current(s)) void generate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (s.stage > 0 && s.gen === 'running') sfx.step(); }, [s.stage, s.gen]);
   if (s.gen === 'failed') {
     return (
       <Screen title="We couldn’t make your quote">
@@ -37,6 +41,8 @@ function Generating() {
   }
   return (
     <Screen title="Making your quote" lede="This takes a few seconds. Your answers are saved.">
+      <div className="gen-wrap">
+      <Oven stage={s.stage} total={GEN_STAGES.length} />
       <ol className="gen-list" aria-live="polite">
         {GEN_STAGES.map((label, i) => {
           const state = i < s.stage ? 'done' : i === s.stage ? 'now' : 'wait';
@@ -51,6 +57,7 @@ function Generating() {
           );
         })}
       </ol>
+      </div>
     </Screen>
   );
 }
@@ -64,6 +71,9 @@ function PriceCard({ onEdit }: { onEdit: () => void }) {
   const running = s.recalc === 'running';
   const out = s.stale;
   const blocked = out || running;
+  // A soft double tap when a corrected price lands.
+  const landed = useRef(q.monthly);
+  useEffect(() => { if (landed.current !== q.monthly) { landed.current = q.monthly; sfx.update(); } }, [q.monthly]);
   return (
     <section className={`price-card ${out ? 'is-out' : ''}`} aria-labelledby="price-h">
       <div className="price-top">
@@ -76,13 +86,14 @@ function PriceCard({ onEdit }: { onEdit: () => void }) {
       </div>
       <div aria-live="polite" aria-busy={running || undefined}>
       <div className="price-line">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span key={q.monthly} className="price" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
-            {out ? <s>{gbp(q.monthly)}</s> : gbp(q.monthly)}
-          </motion.span>
-        </AnimatePresence>
+        <span className="price">{out ? <s>{gbp(q.monthly)}</s> : <RollingPrice text={gbp(q.monthly)} />}</span>
         <span className="per">a month</span>
         {prev && !out && <span className="was">was <s>{gbp(prev.monthly)}</s></span>}
+        {prev && !out && q.monthly !== prev.monthly && (
+          <motion.span key={q.id} className="delta" initial={{ opacity: 0, scale: 0.5, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 460, damping: 18, delay: 0.95 }}>
+            {q.monthly > prev.monthly ? '+' : '−'}{gbp(Math.abs(q.monthly - prev.monthly))}<span className="sr-only"> a month</span>
+          </motion.span>
+        )}
       </div>
       {running ? (
         <p className="price-sub"><Loader2 size={14} className="spin" aria-hidden /> Updating your price for {employeesOf(s.answers)} employees…</p>
@@ -271,6 +282,7 @@ function YourAnswers({ onEdit }: { onEdit: () => void }) {
   const { answers: a } = useStore();
   return (
     <section className="card answers-card" aria-labelledby="ans-h">
+      <div className="art-panel"><Bakery /></div>
       <div className="summary-head">
         <h2 id="ans-h">Based on your answers</h2>
       </div>
