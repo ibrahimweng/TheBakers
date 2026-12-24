@@ -107,7 +107,7 @@ export function CoverFacts({ which, summary = false }: { which: 'liability' | 'e
   return (
     <ul className="facts">
       <li><Check size={15} aria-hidden /> <span>Covers ovens, mixers, display fridges and tills</span></li>
-      <li><Check size={15} aria-hidden /> <span><b>{gbp(COVER.excess)} excess:</b> you pay the first {gbp(COVER.excess)} of each equipment claim</span></li>
+      <li><Check size={15} aria-hidden /> <span><b>{gbp(COVER.excess)} excess:</b> you pay this much towards each equipment claim</span></li>
       <li className="not"><X size={15} aria-hidden /> <span><b>Not covered: stock spoilage.</b> If a fridge breaks down we cover the fridge, not the food that spoils in it.</span></li>
     </ul>
   );
@@ -135,7 +135,7 @@ export function Cover({ fromCheck }: { fromCheck: boolean }) {
   return (
     <StepFrame step="cover" fromCheck={fromCheck} errors={errors} onTried={tried}>
       <fieldset className={`choices ${shown.coverLiability ? 'has-error' : ''}`}>
-        <legend className="field-label">Choose the cover you need</legend>
+        <legend className="sr-only">Choose the cover you need</legend>
         <p className="field-hint">Most bakeries choose both.</p>
         <ErrorText id="coverLiability-error" text={shown.coverLiability} />
         <div className="cover-list">
@@ -214,12 +214,12 @@ export function History({ fromCheck }: { fromCheck: boolean }) {
 
 export function answerSections(a: Answers) {
   return [
-    { step: 'activity' as StepId, title: 'What the business does', rows: [['Activity', labelOf(ACTIVITIES, a.activity)]] },
-    { step: 'details' as StepId, title: 'The business and contact', rows: [
+    { step: 'activity' as StepId, title: 'Business activity', rows: [['Activity', labelOf(ACTIVITIES, a.activity)]] },
+    { step: 'details' as StepId, title: 'Business and contact', rows: [
       ['Business name', a.businessName], ['Address', `${a.addressLine}, ${a.city}, ${a.postcode}`], ['Trading since', a.tradingSince],
       ['Contact', a.contactName], ['Email', a.email],
     ] },
-    { step: 'cover' as StepId, title: 'Cover', rows: [
+    { step: 'cover' as StepId, title: 'Your cover', rows: [
       ['Public liability', a.coverLiability ? `Up to ${gbp(COVER.liability)}` : 'Not chosen'],
       ['Business equipment', a.coverEquipment ? `${gbp(money(a.equipmentAmount))} of cover, ${gbp(COVER.excess)} excess` : 'Not chosen'],
       ...(a.coverEquipment ? [['Not covered', 'Stock spoilage']] : []),
@@ -244,7 +244,7 @@ export function CheckAnswers({ onSubmit }: { onSubmit: () => void }) {
     onSubmit();
   };
   return (
-    <Screen kicker={`Step ${order.length} of ${order.length}`} title="Check your answers" progress={1} lede="Make sure everything is right before we price your cover. You can change any section.">
+    <Screen kicker={`Step ${order.length} of ${order.length}`} title="Check your answers" progress={1} lede="Make sure everything is right before we price your cover.">
       {issues.length > 0 && (
         <Notice tone="warn" title="We can’t price these answers in this demo">
           <ul className="issue-list">

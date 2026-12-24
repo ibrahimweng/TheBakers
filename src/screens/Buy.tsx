@@ -27,14 +27,14 @@ export function Review() {
   const plan = schedule(q.monthly);
   const accepted = s.acceptedId === q.id;
   return (
-    <Screen kicker="Willow Bakery" title="Review and accept" lede="Check the cover, dates and payments. Nothing is charged until you pay." wide>
+    <Screen kicker="Willow Bakery" title="Review and accept" lede="Check the cover, dates and payments." wide>
       <Steps at={1} />
       <BackLink to={() => go('quote')} label="Back to your quote" />
       <div className="quote-grid">
         <div className="quote-main">
           {s.acceptanceLost && !accepted && (
             <Notice tone="warn" title="You changed your answers, so please accept again">
-              An earlier acceptance doesn’t count once the answers change. Check the details below, then tick the box to accept the latest quote.
+              An earlier acceptance doesn’t count once the answers change.
             </Notice>
           )}
           <section className="card" aria-labelledby="dates-h">
@@ -43,8 +43,7 @@ export function Review() {
               ['Cover starts', <b key="s">{longDate(start)}</b>],
               ['Cover ends', <b key="e">{longDate(end)}</b>],
               ['Monthly price', <b key="m">{gbp(q.monthly)} a month</b>],
-              ['Payments', `12 equal monthly payments, ${gbp(q.monthly * 12)} in total`],
-              ['Due today', `${gbp(q.monthly)}, the first payment`],
+              ['Payments', `12 equal payments, ${gbp(q.monthly * 12)} in total. The first is due today.`],
               ['Extra fees', 'None'],
             ]} />
             <details className="schedule">
@@ -61,7 +60,7 @@ export function Review() {
               </table>
             </details>
           </section>
-          <CoverSummary title="Your cover" />
+          <CoverSummary title="Your cover" compact />
         </div>
         <aside className="quote-side">
           <section className="card accept-card" aria-labelledby="acc-h">
@@ -69,7 +68,7 @@ export function Review() {
             <label className={`accept ${accepted ? 'on' : ''}`} htmlFor="accept">
               <input id="accept" type="checkbox" checked={accepted} onChange={(e) => accept(e.target.checked)} />
               <span className="check-box" aria-hidden><Tick /></span>
-              <span>I’ve checked these details and accept quote {q.id} for {s.answers.businessName} with <b>{q.employees} employees</b>: <b>{gbp(q.monthly)} a month</b> for 12 months, {gbp(q.monthly * 12)} in total, with cover from {longDate(start)} to {longDate(end)}.</span>
+              <span>I’ve checked these details and accept quote {q.id} for <b>{q.employees} employees</b> at <b>{gbp(q.monthly)} a month</b>.</span>
             </label>
             <Btn kind="primary" className="full" disabled={!accepted} onClick={() => go('checkout')}>Continue to payment <ArrowRight size={16} aria-hidden /></Btn>
             <p className="fine center">{accepted ? 'Nothing is charged until you pay.' : 'Tick the box to accept the latest quote.'}</p>
@@ -188,7 +187,6 @@ export function Checkout() {
               ['Employees', String(q.employees)],
               ['Dates', `${shortDate(s.answers.startDate || TODAY)} to ${shortDate(endOf(s.answers.startDate || TODAY))}`],
               ['Price', `${gbp(q.monthly)} a month, ${gbp(q.monthly * 12)} in total`],
-              ['Due today', <b key="d">{gbp(q.monthly, true)}</b>],
             ]} />
           </section>
         </aside>

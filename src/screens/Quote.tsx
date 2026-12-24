@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Check, Circle, Loader2, Pencil, RotateCcw, X } f
 import { ACTIVITIES, COVER, PREMISES, TODAY, gbp, labelOf, longDate, money, unpriceable, validate, type Errors } from '../lib/data';
 import { go } from '../lib/router';
 import { GEN_STAGES, applyEdit, current, employeesOf, generate, previous, recalculate, useStore, type Answers } from '../lib/store';
-import { Btn, Choices, Field, Notice, Pill, Rows, EASE_OUT, soft } from '../components/ui';
+import { Btn, Choices, Field, Notice, Rows, EASE_OUT, soft } from '../components/ui';
 import { Screen } from '../components/Screen';
 import { CoverFacts } from './Questions';
 import { Oven, RollingPrice } from '../components/Flair';
@@ -40,7 +40,7 @@ function Generating() {
     );
   }
   return (
-    <Screen title="Making your quote" lede="This takes a few seconds. Your answers are saved.">
+    <Screen title="Making your quote" lede="This takes a few seconds.">
       <div className="gen-wrap">
       <Oven stage={s.stage} total={GEN_STAGES.length} />
       <ol className="gen-list" aria-live="polite">
@@ -78,11 +78,6 @@ function PriceCard({ onEdit }: { onEdit: () => void }) {
     <section className={`price-card ${out ? 'is-out' : ''}`} aria-labelledby="price-h">
       <div className="price-top">
         <h2 id="price-h" className="price-label">Your price</h2>
-        {out ? (
-          <Pill tone="warn">{running ? <Loader2 size={13} className="spin" aria-hidden /> : <X size={13} aria-hidden />} Out of date{!running && ` · based on ${q.employees} employees`}</Pill>
-        ) : prev ? (
-          <Pill tone="solar"><Check size={13} aria-hidden /> Updated</Pill>
-        ) : null}
       </div>
       <div aria-live="polite" aria-busy={running || undefined}>
       <div className="price-line">
@@ -108,7 +103,7 @@ function PriceCard({ onEdit }: { onEdit: () => void }) {
         </Btn>
         <Btn kind="ghost" className="one-col-only" data-edit-trigger onClick={onEdit}><Pencil size={15} aria-hidden /> Edit answers</Btn>
       </div>
-      {blocked && <p className="price-note">{running ? 'You can continue once your updated price is ready.' : 'You can continue once your price is up to date.'}</p>}
+      {running && <p className="price-note">You can continue once your updated price is ready.</p>}
       <p className="price-ref">Quote {q.id} · version {q.version}</p>
     </section>
   );
@@ -124,14 +119,13 @@ function WhyChanged() {
     <motion.section className="card why" aria-labelledby="why-h" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
       <h2 id="why-h">Why your price changed</h2>
       <p>
-        It went {diff > 0 ? 'up' : 'down'} by <b>{gbp(Math.abs(diff))} a month</b> because you corrected the number of people in the business. Your cover hasn’t changed.
+        It went {diff > 0 ? 'up' : 'down'} because you corrected the number of people in the business.
       </p>
       <table className="compare">
         <caption className="sr-only">Your previous quote compared with your updated quote</caption>
         <thead><tr><th scope="col"><span className="sr-only">Detail</span></th><th scope="col">Before</th><th scope="col">Now</th></tr></thead>
         <tbody>
           <tr><th scope="row">Employees</th><td>{p.employees}</td><td><b>{q.employees}</b></td></tr>
-          <tr><th scope="row">Monthly price</th><td>{gbp(p.monthly)}</td><td><b>{gbp(q.monthly)}</b></td></tr>
           <tr><th scope="row">Cover</th><td colSpan={2}><Check size={14} aria-hidden /> No change</td></tr>
         </tbody>
       </table>
@@ -139,8 +133,20 @@ function WhyChanged() {
   );
 }
 
-export function CoverSummary({ title = 'What you’re covered for' }: { title?: string }) {
+export function CoverSummary({ title = 'What you’re covered for', compact = false }: { title?: string; compact?: boolean }) {
   const { answers: a } = useStore();
+  // On review the full explanations were just read on the quote, so only the figures are repeated there.
+  if (compact) return (
+    <section className="card" aria-labelledby="cov-h">
+      <h2 id="cov-h">{title}</h2>
+      <Rows rows={[
+        ['Public liability', <b key="l">Up to {gbp(COVER.liability)} for each claim</b>],
+        ['Business equipment', <b key="q">{gbp(money(a.equipmentAmount))} of cover</b>],
+        ['Equipment excess', `${gbp(COVER.excess)} for each claim`],
+        ['Not covered', 'Stock spoilage'],
+      ]} />
+    </section>
+  );
   return (
     <section className="card" aria-labelledby="cov-h">
       <h2 id="cov-h">{title}</h2>
@@ -287,7 +293,6 @@ function YourAnswers({ onEdit }: { onEdit: () => void }) {
         <h2 id="ans-h">Based on your answers</h2>
       </div>
       <Rows rows={[
-        ['Business', a.businessName],
         ['Activity', labelOf(ACTIVITIES, a.activity)],
         ['Premises', labelOf(PREMISES, a.premises)],
         ['Turnover', gbp(money(a.turnover))],
